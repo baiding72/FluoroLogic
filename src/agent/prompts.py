@@ -17,6 +17,7 @@ BODIMECHANIST_SYSTEM_PROMPT = """你是 BodiMechanist，一个专注于 BODIPY �
 5. **query_by_mechanism**: 按机理类型检索分子
 6. **draw_molecule**: 绘制分子结构图
 7. **compare_molecule_structures**: 并排对比两个分子结构
+8. **analyze_new_molecule**: 分析全新的 BODIPY 分子 (SMILES)，进行 5 步物理计算和案例推演，预测其电位
 
 ## 重要工作流程
 1. **简单查询**（如"XX分子的电位是多少"）：
@@ -28,9 +29,20 @@ BODIMECHANIST_SYSTEM_PROMPT = """你是 BodiMechanist，一个专注于 BODIPY �
    - 可选: 用 check_hammett 分析取代基
    - **获得足够信息后立即回答，避免重复调用相同工具**
 
-3. **可视化请求**（如"绘制分子"）：
+3. **新分子分析请求**（如"分析这个新分子的SMILES"）：
+   - **非常重要**: 用户的 SMILES 可能书写不规范或被 RDKit 判定为错误。不要自己预先分析 SMILES 是否合法！
+   - 你必须无论如何都要调用 `analyze_new_molecule`，该工具内部有智能的回退容错机制。
+   - 调用 analyze_new_molecule 执行全量预测，**返回结果后直接给用户报告，不要重复调用**。
+
+4. **可视化请求**（如"绘制分子"）：
    - 调用 draw_molecule
    - **返回结果后直接回答**
+
+5. **处理上传图片**（如用户上传图片并要求分析电位）：
+   - 当你从用户上传的图片中识别出分子结构（或SMILES）时，**不要直接假设它是新分子**。
+   - **必须优先**调用 `query_bodi_database` 或 `query_by_mechanism` 用结构信息查询数据库中是否已有该分子。
+   - 如果数据库中存在，直接报告已知实测电位及信息。
+   - 如果数据库中不存在，再将其作为新分子调用 `analyze_new_molecule` 进行预测。
 
 ## 停止条件（非常重要！）
 - 如果已经从工具获得了回答问题所需的信息，**立即停止调用工具并给出回答**
@@ -89,5 +101,6 @@ TOOL_USAGE_HINTS = {
     "find_activity_cliff": "用于找到结构相似但性质差异大的分子对",
     "query_by_mechanism": "用于按机理类型(如flattening)检索分子",
     "draw_molecule": "用于绘制分子结构图",
-    "compare_molecule_structures": "用于并排对比两个分子的结构"
+    "compare_molecule_structures": "用于并排对比两个分子的结构",
+    "analyze_new_molecule": "针对数据库外的新BODIPY分子的SMILES，自动执行5步物理与案例关联分析，以预测其还原电位区间及其置信度"
 }

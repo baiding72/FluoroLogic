@@ -80,6 +80,9 @@ class HammettCalculator:
                 
                 patterns.append(entry)
             
+            # 按 SMARTS 模式图的原子数降序排序，确保复杂特定的基团被优先识别
+            patterns.sort(key=lambda x: x['mol_pattern'].GetNumAtoms() if x['mol_pattern'] else 0, reverse=True)
+            
             print(f"Loaded {len(patterns)} entries from Hammett database")
             return patterns
             

@@ -333,6 +333,7 @@ class CausalFeatureRetriever:
                         "id": feat.mol_id,
                         "e_red": feat.e_red,
                         "meso_sigma": feat.meso_sigma,
+                        "total_sigma": feat.total_sigma,
                         "meso_dihedral": feat.meso_dihedral,
                         "reorg_type": feat.reorganization_type
                     })
@@ -425,8 +426,27 @@ def query_bodi_database(query_text: str, filter_type: str = "general") -> str:
     
     else:
         # 通用检索 - 返回完整信息
+        # 尝试将查询转化为标准 SMILES
+        q_smiles = None
+        if RDKIT_AVAILABLE and len(q) > 5 and any(c in q for c in ['=', 'c', 'C', '(']):
+            try:
+                m = Chem.MolFromSmiles(q)
+                if m:
+                    q_smiles = Chem.MolToSmiles(m)
+            except:
+                pass
+
         for mol in retriever.molecules:
+            match = False
+            db_smiles = mol.get('smiles', '')
             if q.lower() in mol['id'].lower():
+                match = True
+            elif q == db_smiles:
+                match = True
+            elif q_smiles and q_smiles == db_smiles:
+                match = True
+                
+            if match:
                 # 提取所有关键信息
                 pot = mol.get('potential_info', {})
                 states = mol.get('states', {})
@@ -472,7 +492,7 @@ def query_bodi_database(query_text: str, filter_type: str = "general") -> str:
                 
                 return output
         
-        return f"未找到匹配 '{q}' 的分子。"
+        return f"未找到匹配 '{q}' (或其SMILES) 的分子。"
 
 
 @tool
@@ -511,7 +531,7 @@ def query_by_mechanism(mechanism_type: str) -> str:
     
     output = f"找到 {len(results)} 个符合 '{mechanism_type}' 的分子:\n\n"
     for r in results[:8]:
-        output += f"- **{r['id']}**: E={r['e_red']:.2f}V, σ={r['meso_sigma']:.2f}, θ={r['meso_dihedral']:.0f}°, {r['reorg_type']}\n"
+        output += f"- **{r['id']}**: E={r['e_red']:.2f}V, Σσ={r['total_sigma']:.2f} (Meso σ={r['meso_sigma']:.2f}), θ={r['meso_dihedral']:.0f}°, {r['reorg_type']}\n"
     
     return output
 

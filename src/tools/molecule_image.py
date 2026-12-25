@@ -262,15 +262,26 @@ def draw_molecule(smiles: str) -> str:
     formula = rdMolDescriptors.CalcMolFormula(mol)
     mw = Descriptors.MolWt(mol)
     
+    # 转换为 Base64，直接在前端显示
+    img = smiles_to_image(smiles)
+    if img:
+        buffer = io.BytesIO()
+        img.save(buffer, format='PNG')
+        buffer.seek(0)
+        b64_img = base64.b64encode(buffer.read()).decode('utf-8')
+        image_markdown = f"![molecule](data:image/png;base64,{b64_img})"
+    else:
+        image_markdown = "(生成图像失败)"
+    
     return f"""
 **分子结构图已生成**
+
+{image_markdown}
 
 - **文件路径**: {filename}
 - **SMILES**: `{smiles}`
 - **分子式**: {formula}
 - **分子量**: {mw:.2f}
-
-(图片已保存，可在应用中查看)
 """
 
 

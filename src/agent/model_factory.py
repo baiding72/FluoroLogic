@@ -41,7 +41,6 @@ class ModelFactory:
 
         elif model_type == ModelType.QWEN_DEV:
             return ChatOpenAI(
-                # 此处以qwen-plus为例，可按需更换模型名称。模型列表：https://www.alibabacloud.com/help/zh/model-studio/getting-started/models
                 model="qwen-plus", 
                 openai_api_key=os.getenv("QWEN_API_KEY"),
                 openai_api_base=os.getenv("QWEN_BASE_URL"),

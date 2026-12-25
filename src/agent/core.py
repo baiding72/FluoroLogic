@@ -17,6 +17,7 @@ from src.tools.retrieval import query_bodi_database, find_activity_cliff, query_
 from src.agent.model_factory import ModelFactory
 from src.tools.structure import analyze_structural_reorganization
 from src.tools.molecule_image import draw_molecule, compare_molecule_structures
+from src.tools.new_molecule_analyzer import analyze_new_molecule
 
 
 # 定义状态
@@ -32,7 +33,8 @@ TOOLS = [
     find_activity_cliff,
     query_by_mechanism,
     draw_molecule,
-    compare_molecule_structures
+    compare_molecule_structures,
+    analyze_new_molecule
 ]
 
 
@@ -114,7 +116,7 @@ init_app()
 # 运行测试函数
 def run_interactive():
     print("🧪 BodiMechanist Initialized. Type 'quit' to exit.")
-    print(f"🤖 Brain: {AgentBuilder.get_current_model()} | 🛠️ Tools: 7")
+    print(f"🤖 Brain: {AgentBuilder.get_current_model()} | 🛠️ Tools: 8")
     
     agent = AgentBuilder.get_app()
     
